@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meta Ads">
+<meta name="theme-color" content="#050810">
+<meta name="description" content="Guia de operação de campanhas Meta Ads — passo a passo interativo">
+<title>Meta Ads — Guia de Operação</title>
+
+<!-- PWA Manifest inline via blob -->
+<script>
+(function(){
+  const manifest = {
+    name: "Meta Ads — Guia de Operação",
+    short_name: "Meta Ads",
+    description: "Guia interativo de operação de campanhas Meta Ads",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#050810",
+    theme_color: "#050810",
+    orientation: "portrait-primary",
+    icons: [
+      { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231a56db'/%3E%3Cpolygon points='96,36 156,156 96,126 36,156' fill='white'/%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+      { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%231a56db'/%3E%3Cpolygon points='256,80 420,420 256,336 92,420' fill='white'/%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = url;
+  document.head.appendChild(link);
+})();
+</script>
+
+<!-- Apple touch icon inline SVG -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='28' fill='%231a56db'/%3E%3Cpolygon points='90,28 148,148 90,116 32,148' fill='white'/%3E%3C/svg%3E">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #050810;
+  --surface: #0c1120;
+  --surface2: #111827;
+  --border: #1e2d47;
+  --blue-bright: #2e7bff;
+  --blue-mid: #1a56db;
+  --text: #e8edf5;
+  --text-muted: #6b7a99;
+  --text-dim: #4a5568;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --fd: 'Space Grotesk', sans-serif;
+  --fb: 'Inter', sans-serif;
+  /* Safe areas for notch/home bar */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --header-h: 56px;
+  --bottom-nav-h: 64px;
+}
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--fb);
+  min-height: 100vh;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* ── HEADER ── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(5,8,16,0.97);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--sat) + 10px) 16px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: calc(var(--header-h) + var(--sat));
+}
+
+.logo { font-family: var(--fd); font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 9px; }
+.logo-icon { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright)); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+
+.header-center { flex: 1; margin: 0 12px; }
+.progress-wrap { display: flex; align-items: center; gap: 8px; }
+.progress-bar { flex: 1; height: 3px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-mid), var(--blue-bright)); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+.progress-label { font-size: 11px; font-weight: 600; color: var(--text-dim); white-space: nowrap; }
+
+.btn-info-toggle {
+  background: rgba(46,123,255,0.12);
+  border: 1px solid rgba(46,123,255,0.3);
+  color: var(--blue-bright);
+  font-family: var(--fb); font-size: 12px; font-weight: 600;
+  padding: 7px 12px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+/* ── BODY SCROLL AREA ── */
+.scroll-root {
+  padding-top: calc(var(--header-h) + var(--sat));
+  padding-bottom: calc(var(--bottom-nav-h) + var(--sab) + 16px);
+  min-height: 100vh;
+}
+
+/* ── DESKTOP: sidebar layout ── */
+@media (min-width: 700px) {
+  .scroll-root { display: grid; grid-template-columns: 240px 1fr; }
+  .bottom-nav { display: none !important; }
+  .desktop-sidebar { display: block !important; }
+}
+
+/* ── DESKTOP SIDEBAR ── */
+.desktop-sidebar {
+  display: none;
+  position: fixed;
+  top: calc(var(--header-h) + var(--sat));
+  left: 0; bottom: 0;
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 20px 0 40px;
+}
+.sidebar-group-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); padding: 10px 18px 5px; margin-top: 8px; }
+.sidebar-group-label:first-child { margin-top: 0; }
+.phase-btn-d { width: 100%; text-align: left; background: none; border: none; border-left: 3px solid transparent; cursor: pointer; padding: 9px 18px; display: flex; align-items: center; gap: 10px; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
+.phase-btn-d:hover, .phase-btn-d.active { background: rgba(46,123,255,0.1); border-left-color: var(--blue-bright); }
+.phase-dot-d { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; background: var(--surface2); border: 1.5px solid var(--border); color: var(--text-dim); transition: all 0.2s; }
+.phase-btn-d.done .phase-dot-d { background: var(--green); border-color: var(--green); color: #fff; }
+.phase-btn-d.active .phase-dot-d { background: var(--blue-bright); border-color: var(--blue-bright); color: #fff; }
+.phase-lbl-d { font-size: 13px; color: var(--text-muted); font-weight: 500; }
+.phase-btn-d.active .phase-lbl-d { color: var(--text); }
+
+/* ── MAIN CONTENT ── */
+.main-content {
+  padding: 24px 16px 16px;
+  width: 100%;
+}
+@media (min-width: 700px) {
+  .main-content { margin-left: 240px; padding: 32px 40px 40px; max-width: 820px; }
+}
+
+.phase-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--blue-bright); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.phase-eyebrow::before { content: ''; display: inline-block; width: 18px; height: 2px; background: var(--blue-bright); border-radius: 2px; }
+.phase-title { font-family: var(--fd); font-size: 24px; font-weight: 700; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+@media (min-width: 700px) { .phase-title { font-size: 30px; } }
+.phase-desc { font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 24px; }
+
+/* ── STEP CARDS ── */
+.steps-list { display: flex; flex-direction: column; gap: 12px; }
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 0.2s; }
+.step-card.expanded { border-color: rgba(46,123,255,0.45); }
+.step-header { padding: 15px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; min-height: 64px; }
+.step-num { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; background: rgba(46,123,255,0.12); border: 1px solid rgba(46,123,255,0.25); display: flex; align-items: center; justify-content: center; font-family: var(--fd); font-size: 13px; font-weight: 700; color: var(--blue-bright); }
+.step-card.completed .step-num { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.3); color: var(--green); }
+.step-meta { flex: 1; min-width: 0; }
+.step-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.step-subtitle { font-size: 11px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step-badge { font-size: 9px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 7px; border-radius: 20px; text-transform: uppercase; flex-shrink: 0; display: none; }
+@media (min-width: 420px) { .step-badge { display: inline-flex; } }
+.badge-required { background: rgba(239,68,68,0.15); color: #f87171; }
+.badge-optional { background: rgba(107,114,128,0.15); color: #9ca3af; }
+.badge-key { background: rgba(245,158,11,0.15); color: #fbbf24; }
+.step-chevron { color: var(--text-dim); font-size: 16px; flex-shrink: 0; transition: transform 0.25s; }
+.step-card.expanded .step-chevron { transform: rotate(180deg); }
+.step-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border); }
+.step-card.expanded .step-body { display: block; }
+.step-body-inner { padding-top: 16px; }
+
+/* ── CHECKLIST ── */
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 0; }
+.checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(30,45,71,0.4); }
+.checklist-item:last-child { border-bottom: none; }
+.check-box {
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; margin-top: 1px;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: all 0.2s;
+  /* Larger touch target */
+  position: relative;
+}
+.check-box::before { content: ''; position: absolute; inset: -8px; }
+.checklist-item.checked .check-box { background: var(--blue-bright); border-color: var(--blue-bright); }
+.check-box::after { content: '✓'; font-size: 12px; color: #fff; opacity: 0; transition: opacity 0.15s; }
+.checklist-item.checked .check-box::after { opacity: 1; }
+.check-text { font-size: 14px; color: var(--text-muted); line-height: 1.5; flex: 1; padding-top: 1px; }
+.checklist-item.checked .check-text { color: var(--text-dim); text-decoration: line-through; }
+
+/* ── TIPS ── */
+.tip-box { margin-top: 14px; padding: 12px 14px; border-radius: 8px; border-left: 3px solid; font-size: 13px; line-height: 1.6; }
+.tip-box.info { background: rgba(46,123,255,0.07); border-color: var(--blue-bright); color: #93bbff; }
+.tip-box.warn { background: rgba(245,158,11,0.07); border-color: var(--amber); color: #fcd34d; }
+.tip-box.success { background: rgba(16,185,129,0.07); border-color: var(--green); color: #6ee7b7; }
+.tip-label { font-weight: 700; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+
+/* ── METRICS ── */
+.metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+@media (min-width: 500px) { .metric-grid { grid-template-columns: repeat(3, 1fr); } }
+.metric-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.metric-name { font-size: 10px; color: var(--text-dim); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-val { font-family: var(--fd); font-size: 15px; font-weight: 700; color: var(--text); }
+.metric-note { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+/* ── PHASE NAV ── */
+.phase-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+.phase-complete-btn { padding: 12px 20px; background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright)); border: none; border-radius: 10px; font-family: var(--fb); font-size: 14px; font-weight: 600; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 7px; -webkit-tap-highlight-color: transparent; flex: 1; justify-content: center; }
+.btn-nav { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); font-family: var(--fb); font-size: 13px; font-weight: 500; padding: 10px 16px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 5px; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+.btn-nav:disabled { opacity: 0.3; pointer-events: none; }
+.btn-nav.primary { background: var(--blue-mid); border-color: var(--blue-mid); color: #fff; }
+
+/* ── BOTTOM NAV (mobile only) ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(12,17,32,0.97);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--sab);
+  height: calc(var(--bottom-nav-h) + var(--sab));
+}
+.bnav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 8px 4px; cursor: pointer;
+  background: none; border: none; color: var(--text-dim);
+  font-family: var(--fb); font-size: 10px; font-weight: 500;
+  -webkit-tap-highlight-color: transparent; transition: color 0.2s;
+}
+.bnav-item.active { color: var(--blue-bright); }
+.bnav-icon { font-size: 20px; line-height: 1; }
+
+/* ── PHASE DRAWER (mobile nav) ── */
+.phase-drawer-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(5,8,16,0.75); backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.phase-drawer-overlay.open { opacity: 1; pointer-events: all; }
+.phase-drawer {
+  position: fixed; bottom: calc(var(--bottom-nav-h) + var(--sab)); left: 0; right: 0; z-index: 301;
+  background: var(--surface); border-top: 1px solid var(--border); border-radius: 20px 20px 0 0;
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  max-height: 75vh; overflow-y: auto;
+  padding: 8px 0 16px;
+}
+.phase-drawer.open { transform: translateY(0); }
+.drawer-handle { width: 36px; height: 4px; background: var(--border); border-radius: 4px; margin: 8px auto 16px; }
+.drawer-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); padding: 8px 20px 4px; margin-top: 4px; }
+.phase-btn-m { width: 100%; text-align: left; background: none; border: none; padding: 12px 20px; display: flex; align-items: center; gap: 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; border-left: 3px solid transparent; }
+.phase-btn-m.active { background: rgba(46,123,255,0.1); border-left-color: var(--blue-bright); }
+.phase-dot-m { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; background: var(--surface2); border: 1.5px solid var(--border); color: var(--text-dim); }
+.phase-btn-m.done .phase-dot-m { background: var(--green); border-color: var(--green); color: #fff; }
+.phase-btn-m.active .phase-dot-m { background: var(--blue-bright); border-color: var(--blue-bright); color: #fff; }
+.phase-lbl-m { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.phase-btn-m.active .phase-lbl-m { color: var(--text); }
+
+/* ── INFO PANEL ── */
+.info-overlay { position: fixed; inset: 0; z-index: 400; background: rgba(5,8,16,0.75); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.info-overlay.open { opacity: 1; pointer-events: all; }
+.info-panel {
+  position: fixed; top: 0; right: -100vw; bottom: 0; z-index: 401;
+  width: min(640px, 100vw);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  transition: right 0.32s cubic-bezier(0.4,0,0.2,1);
+  padding-top: var(--sat);
+}
+.info-panel.open { right: 0; }
+.info-panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.info-panel-title { font-family: var(--fd); font-size: 16px; font-weight: 700; color: var(--text); }
+.info-panel-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.btn-close { background: none; border: 1px solid var(--border); color: var(--text-muted); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; flex-shrink: 0; }
+.info-tabs { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.info-tabs::-webkit-scrollbar { display: none; }
+.info-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 11px 15px; font-family: var(--fb); font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: all 0.2s; -webkit-tap-highlight-color: transparent; }
+.info-tab.active { color: var(--blue-bright); border-bottom-color: var(--blue-bright); }
+.info-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; }
+.info-section { display: none; }
+.info-section.active { display: block; }
+.info-block { margin-bottom: 24px; }
+.info-block-title { font-family: var(--fd); font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.info-block-title .tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; }
+.info-block-desc { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 12px; }
+.info-step-list { list-style: none; counter-reset: c; display: flex; flex-direction: column; gap: 10px; }
+.info-step-list li { counter-increment: c; display: flex; gap: 10px; align-items: flex-start; }
+.info-step-list li::before { content: counter(c); min-width: 22px; height: 22px; border-radius: 6px; background: rgba(46,123,255,0.12); border: 1px solid rgba(46,123,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--blue-bright); flex-shrink: 0; margin-top: 1px; }
+.info-step-list li span { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+.info-step-list li strong { color: var(--text); }
+.info-divider { height: 1px; background: var(--border); margin: 20px 0; }
+.info-callout { padding: 12px 14px; border-radius: 8px; border-left: 3px solid var(--blue-bright); background: rgba(46,123,255,0.07); font-size: 12px; color: #93bbff; line-height: 1.6; margin-top: 10px; }
+.info-callout.warn { border-color: var(--amber); background: rgba(245,158,11,0.07); color: #fcd34d; }
+.info-callout.ok { border-color: var(--green); background: rgba(16,185,129,0.07); color: #6ee7b7; }
+.info-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+.info-table th { text-align: left; padding: 7px 10px; background: var(--surface2); color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+.info-table td { padding: 8px 10px; border-bottom: 1px solid rgba(30,45,71,0.4); color: var(--text-muted); vertical-align: top; }
+.info-table tr:last-child td { border-bottom: none; }
+.info-table td:first-child { color: var(--text); font-weight: 500; }
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.phase-anim { animation: fadeUp 0.28s ease; }
+
+/* install prompt */
+.install-banner { position: fixed; bottom: calc(var(--bottom-nav-h) + var(--sab) + 8px); left: 12px; right: 12px; z-index: 250; background: var(--surface); border: 1px solid rgba(46,123,255,0.4); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+@media (min-width: 700px) { .install-banner { bottom: 20px; left: auto; right: 20px; width: 320px; } }
+.install-banner-text { flex: 1; font-size: 13px; color: var(--text-muted); }
+.install-banner-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+.btn-install { background: var(--blue-mid); border: none; color: #fff; font-family: var(--fb); font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.btn-dismiss { background: none; border: none; color: var(--text-dim); font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">▲</div>
+    <span>Meta Ads</span>
+  </div>
+  <div class="header-center">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-label" id="progressLabel">0%</span>
+    </div>
+  </div>
+  <button class="btn-info-toggle" onclick="openInfo()">📖 Guia</button>
+</header>
+
+<!-- SCROLL ROOT -->
+<div class="scroll-root">
+  <!-- Desktop sidebar -->
+  <aside class="desktop-sidebar" id="desktopSidebar"></aside>
+  <!-- Main -->
+  <div class="main-content" id="mainContent"></div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <button class="bnav-item active" id="bnav-phases" onclick="showPhasesDrawer()">
+    <span class="bnav-icon">☰</span>
+    <span>Fases</span>
+  </button>
+  <button class="bnav-item" id="bnav-info" onclick="openInfo()">
+    <span class="bnav-icon">📖</span>
+    <span>Guia</span>
+  </button>
+  <button class="bnav-item" id="bnav-reset" onclick="resetAll()">
+    <span class="bnav-icon">↺</span>
+    <span>Reiniciar</span>
+  </button>
+</nav>
+
+<!-- PHASE DRAWER (mobile) -->
+<div class="phase-drawer-overlay" id="drawerOverlay" onclick="closePhasesDrawer()"></div>
+<div class="phase-drawer" id="phaseDrawer">
+  <div class="drawer-handle"></div>
+  <div id="drawerContent"></div>
+</div>
+
+<!-- INFO PANEL -->
+<div class="info-overlay" id="infoOverlay" onclick="closeInfo()"></div>
+<div class="info-panel" id="infoPanel">
+  <div class="info-panel-header">
+    <div>
+      <div class="info-panel-title">📖 Guia Completo</div>
+      <div class="info-panel-sub">Como fazer cada tarefa — por segmentação</div>
+    </div>
+    <button class="btn-close" onclick="closeInfo()">✕</button>
+  </div>
+  <div class="info-tabs" id="infoTabs"></div>
+  <div class="info-content" id="infoContent"></div>
+</div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="installBanner" style="display:none">
+  <div class="install-banner-text">
+    <strong>Instalar como app</strong>
+    Acesse offline, sem navegador
+  </div>
+  <button class="btn-install" id="installBtn" onclick="installPWA()">Instalar</button>
+  <button class="btn-dismiss" onclick="dismissInstall()">✕</button>
+</div>
+
+<script>
+// ═══════════ DATA ═══════════
+const PHASES = [
+  { id:"onboarding", label:"Onboarding", eyebrow:"Fase 01", title:"Onboarding & Diagnóstico",
+    desc:"Antes de criar qualquer campanha, entenda o negócio, o produto e os objetivos. Essa fase define o sucesso de tudo que vem depois.",
+    steps:[
+      { name:"Reunião de Briefing", subtitle:"Coletar informações do cliente", badge:"required",
+        checks:["Qual produto ou serviço será anunciado?","Objetivo principal: leads, vendas ou visitas?","Ticket médio e margem de lucro?","Público-alvo: idade, localização, interesses","Concorrentes que já anunciam?","Orçamento mensal disponível?","Histórico de campanhas anteriores?"],
+        tip:{type:"info",label:"Dica",text:"Grave a reunião (com permissão) ou envie um formulário antes da call. Nunca comece sem saber o CPA ou ROAS mínimo aceitável."} },
+      { name:"Análise de Ativos", subtitle:"O que o cliente já tem", badge:"required",
+        checks:["Página do Facebook existe e configurada?","Business Manager criado?","Conta de Anúncios com histórico?","Pixel do Meta instalado no site?","Instagram conectado ao Facebook?","Domínio verificado no BM?","Método de pagamento ativo?"],
+        tip:{type:"warn",label:"Atenção",text:"Se o cliente não tem BM, crie um. Nunca anuncie pela conta pessoal — se for suspensa, tudo cai junto."} },
+      { name:"Acesso ao Business Manager", subtitle:"Configurar permissões", badge:"required",
+        checks:["Solicitar acesso Anunciante ao BM do cliente","Acesso confirmado à Página do Facebook","Acesso confirmado à Conta de Anúncios","Acesso ao Catálogo (se e-commerce)","Acesso ao Pixel confirmado","Testar criação de campanha (sem publicar)"],
+        tip:{type:"success",label:"Boas práticas",text:"Peça acesso pelo BM deles, não crie no seu. Isso protege o cliente e facilita transferência futura."} },
+    ]},
+  { id:"pixel", label:"Pixel & Rastreamento", eyebrow:"Fase 02", title:"Pixel & Rastreamento",
+    desc:"Sem rastreamento você opera no escuro. O Pixel é a base para otimização, remarketing e lookalike audiences.",
+    steps:[
+      { name:"Instalação do Pixel", subtitle:"Pixel coletando dados corretamente", badge:"required",
+        checks:["Acessar Gerenciador de Eventos no BM","Copiar ID do Pixel","Instalar via GTM, plugin WP ou código manual no <head>","Confirmar disparo com Meta Pixel Helper (Chrome)","Verificar evento PageView em todas as páginas","Confirmar que não há duplicidade de pixel"],
+        tip:{type:"info",label:"Ferramenta",text:"Instale 'Meta Pixel Helper' no Chrome — mostra em tempo real se o pixel está disparando e quais eventos estão ativos."} },
+      { name:"Configuração de Eventos", subtitle:"Eventos de conversão essenciais", badge:"key",
+        checks:["ViewContent — página de vendas ou produto","AddToCart — adição ao carrinho","InitiateCheckout — início do checkout","Lead — formulário ou opt-in","Purchase — compra finalizada (passar value + currency)","Contact — clique WhatsApp/telefone/formulário","Testar eventos no Gerenciador de Eventos em tempo real"],
+        tip:{type:"warn",label:"Importante",text:"Para e-commerce, sempre passe o parâmetro 'value' no evento Purchase. Sem isso o algoritmo não otimiza por ROAS."} },
+      { name:"API de Conversões (CAPI)", subtitle:"Melhorar qualidade dos dados", badge:"optional",
+        checks:["Configurar CAPI via parceiro integrado ou código","Usar deduplicação pixel + CAPI (eventID único)","Pontuação de qualidade de evento acima de 7","Ativar Correspondência Avançada (e-mail, telefone)"],
+        tip:{type:"success",label:"Por que vale",text:"A CAPI recupera dados perdidos com bloqueadores e iOS 14+. Aumenta qualidade dos eventos e melhora otimização do algoritmo."} },
+    ]},
+  { id:"estrategia", label:"Estratégia", eyebrow:"Fase 03", title:"Estratégia de Campanha",
+    desc:"Defina a arquitetura antes de montar qualquer coisa. Estrutura errada desperdiça orçamento e impede otimização.",
+    steps:[
+      { name:"Escolha do Objetivo", subtitle:"Alinhado à meta do cliente", badge:"required",
+        checks:["Reconhecimento: alcance e awareness de marca","Tráfego: visitas a site, app ou WhatsApp","Engajamento: curtidas, comentários, mensagens","Leads: formulário nativo do Meta ou site","Vendas: conversões no site ou catálogo","Confirmar KPI principal com cliente antes de escolher"],
+        tip:{type:"info",label:"Regra geral",text:"Cliente quer vendas → objetivo 'Vendas'. Quer leads → objetivo 'Leads'. Nunca use Tráfego esperando vendas — o algoritmo otimiza só para cliques."} },
+      { name:"Estrutura de Campanha", subtitle:"Organizar campanhas, conjuntos e anúncios", badge:"key",
+        checks:["1 campanha por objetivo (Prospecção e Remarketing separados)","Nomear: [Cliente] - [Objetivo] - [Data]","1 segmentação por conjunto de anúncios","Mínimo 3 anúncios por conjunto","Evitar sobreposição de públicos entre conjuntos","CBO (campanha) ou ABO (conjunto) — definir antes"],
+        tip:{type:"warn",label:"Recomendado",text:"Para começar: CBO com 2-3 conjuntos e 3 anúncios cada. O Meta distribui melhor o orçamento quando tem dados para comparar."} },
+      { name:"Orçamento e Lances", subtitle:"Investimento e estratégia de lance", badge:"required",
+        checks:["Orçamento mínimo: 10× o CPA esperado (ex: CPA R$50 → R$500/mês)","70% prospecção / 30% remarketing","Estratégia de lance: Menor Custo para começar","Cost Cap só após dados históricos","Data de início — evitar pausar nos 7 primeiros dias","Agendar revisão de orçamento após 7 dias"],
+        tip:{type:"success",label:"Fase de aprendizado",text:"O algoritmo precisa de 50 conversões em 7 dias para sair do aprendizado. Budget baixo = aprendizado permanente = resultados instáveis."} },
+    ]},
+  { id:"publico", label:"Públicos", eyebrow:"Fase 04", title:"Públicos & Segmentação",
+    desc:"Mostrar o anúncio certo para a pessoa certa. A segmentação define com quem o algoritmo aprende a otimizar.",
+    steps:[
+      { name:"Públicos Personalizados", subtitle:"Audiências a partir de dados próprios", badge:"key",
+        checks:["Visitantes do site (todos) 30, 60 e 180 dias","Visitantes da página de vendas","Quem abandonou carrinho (e-commerce)","Lista de clientes (e-mails ou telefones do CRM)","Engajamento no Instagram/Facebook 30 dias","Visualizações de vídeo (25%, 50%, 75%)","Quem enviou mensagem no WhatsApp/Instagram"],
+        tip:{type:"info",label:"Prioridade",text:"Crie públicos personalizados ANTES de montar conjuntos — leva tempo para processar. Quanto maior o histórico, melhor o lookalike."} },
+      { name:"Lookalike (Semelhantes)", subtitle:"Perfis parecidos com os melhores clientes", badge:"key",
+        checks:["Lookalike 1% de compradores (mais preciso)","Lookalike 1-3% de visitantes da página de vendas","Lookalike 1% de lista de clientes (mín. 100 registros)","Testar LLA 1% vs 2-5%","Excluir compradores dos conjuntos de prospecção"],
+        tip:{type:"success",label:"Fonte ideal",text:"Melhor fonte para LLA é quem completou a conversão principal. Quanto mais específica a ação, melhor a qualidade do público."} },
+      { name:"Interesses & Advantage+", subtitle:"Segmentação por interesses e IA", badge:"optional",
+        checks:["Mapear interesses diretos do nicho (máx 5-7)","Testar interesses vs Advantage+ Audience","Exclusões: clientes, bounces, rejeições recentes","E-commerce maduro: testar público amplo","Não misturar lookalike e interesse no mesmo conjunto"],
+        tip:{type:"warn",label:"Tendência",text:"O Meta pressiona pelo Advantage+ Audience (IA aberta). Para contas com histórico robusto costuma superar segmentações manuais."} },
+    ]},
+  { id:"criativos", label:"Criativos", eyebrow:"Fase 05", title:"Criativos & Cópias",
+    desc:"O criativo é a variável de maior impacto. Um anúncio com o ângulo certo bate qualquer segmentação perfeita com criativo ruim.",
+    steps:[
+      { name:"Estratégia de Criativos", subtitle:"Planejar antes de criar", badge:"required",
+        checks:["Mapear 3-5 ângulos: dor, solução, prova social, curiosidade, autoridade","Formatos: estático, carrossel, vídeo curto, stories","Mínimo 3 variações por conjunto","Criativos nativos (parecem orgânicos) por placement","Proporções: 1:1 feed, 9:16 stories/reels, 4:5 feed mobile"],
+        tip:{type:"info",label:"Metodologia",text:"Teste 1 elemento por vez: hooks primeiro (3 segundos), depois corpo do texto, depois CTA. Isso permite aprender o que realmente funciona."} },
+      { name:"Copy (Texto do Anúncio)", subtitle:"Textos que convertem", badge:"key",
+        checks:["Headline: dor ou benefício direto, quebra o scroll","Corpo: problema → solução → prova social","CTA claro: 'Compre agora', 'Garanta sua vaga'","Testar texto curto (3-5 linhas) vs longo","Emojis com moderação — ajuda leitura mobile","Revisão ortográfica antes de publicar"],
+        tip:{type:"warn",label:"Erro comum",text:"Não anuncie sem proposta de valor clara. O usuário precisa entender em 2 segundos: o que é, para quem é e por que agir agora."} },
+      { name:"Revisão e Aprovação", subtitle:"Checar tudo antes de publicar", badge:"required",
+        checks:["Checar políticas de publicidade do Meta","Evitar palavras proibidas: garantido, cura, perda de peso","Landing page corresponde ao anúncio?","Pré-visualizar em todos os placements","Aprovação do cliente (se contratado)","URL de destino com UTM correto"],
+        tip:{type:"success",label:"UTM padrão",text:"utm_source=facebook&utm_medium=paid&utm_campaign=[nome]&utm_content=[criativo]. Permite análise no GA além do Meta."} },
+    ]},
+  { id:"lancamento", label:"Lançamento", eyebrow:"Fase 06", title:"Lançamento da Campanha",
+    desc:"Publicar com controle. Os primeiros dias são críticos para a fase de aprendizado do algoritmo.",
+    steps:[
+      { name:"Checklist Pré-Publicação", subtitle:"Última revisão antes de ir ao ar", badge:"required",
+        checks:["Pixel disparando no site destino?","Evento de conversão configurado no conjunto?","URL carrega rápido (< 3 segundos)?","Orçamento correto — diário ou vitalício?","Data de início correta?","Criativos aprovados pelo cliente?","Método de pagamento ativo?"],
+        tip:{type:"warn",label:"Crítico",text:"Sempre verifique o evento de conversão selecionado no conjunto. É o erro mais comum: evento errado = otimizar para métrica errada."} },
+      { name:"Publicação e Monitoramento", subtitle:"Acompanhar as primeiras horas", badge:"required",
+        checks:["Publicar e confirmar status 'Ativo'","Após 2-4h verificar entrega de impressões","Confirmar aprovação dos anúncios pelo Meta","Pixel registrando eventos no Gerenciador?","Verificar CTR e CPM iniciais","NÃO alterar nada nas primeiras 48-72h"],
+        tip:{type:"info",label:"Fase de aprendizado",text:"Nos primeiros 7 dias e 50 conversões o algoritmo mapeia horários, perfis e criativos. Pausas reiniciam essa fase. Tenha paciência."} },
+    ]},
+  { id:"gestao", label:"Gestão", eyebrow:"Fase 07", title:"Gestão & Otimização",
+    desc:"Campanhas no ar não são 'set and forget'. A otimização sistemática separa resultados mediocres de campanhas rentáveis.",
+    steps:[
+      { name:"Rotina de Análise", subtitle:"Frequência e métricas de acompanhamento", badge:"required",
+        checks:["Diário: Gasto, CPM, CTR, CPC, CPA","Semanal: ROAS, frequência, volume de conversões","Verificar saída da fase de aprendizado (7 dias)","Identificar conjuntos/anúncios abaixo da média","Checar Diagnóstico do anúncio","Comparar por placement, dispositivo e faixa etária"],
+        tip:{type:"success",label:"Alertas",text:"CTR < 1% = criativo fraco. Frequência > 3.5 em remarketing = saturação. CPA subindo sem volume crescendo = público esgotado."} },
+      { name:"Métricas de Referência", subtitle:"Benchmarks gerais", badge:"key", checks:[],
+        metrics:[{name:"CTR Feed",val:"1–3%",note:"< 1% = criativo fraco"},{name:"CPM BR",val:"R$15–40",note:"Varia por nicho"},{name:"CPC Médio",val:"R$0,50–3",note:"E-com/lead"},{name:"Frequência",val:"< 3,5",note:"Remarket.: < 5"},{name:"ROAS Mínimo",val:"3x+",note:"Depende margem"},{name:"Taxa Conv.",val:"1–5%",note:"Depende da oferta"}],
+        tip:{type:"warn",label:"Atenção",text:"São benchmarks gerais — cada nicho tem referências próprias. Calibre com histórico da conta e margem real do produto."} },
+      { name:"Ações de Otimização", subtitle:"O que fazer quando os números fogem", badge:"key",
+        checks:["CPM alto + CTR baixo → trocar criativo, novo hook","CTR bom + conversão baixa → problema na landing page","CPA alto → verificar público, criativo e funil","Frequência alta → renovar criativos ou expandir público","Conjunto sem entrega → aumentar budget ou ampliar público","ROAS abaixo → revisar ticket, oferta e qualidade do tráfego","Pausar anúncios sem entrega após 7 dias de aprendizado"],
+        tip:{type:"info",label:"Regra de ouro",text:"Nunca otimize pela emoção. Aguarde mínimo 50 cliques por anúncio antes de pausar. Decisões precipitadas destroem campanhas boas."} },
+      { name:"Escalada de Budget", subtitle:"Aumentar sem quebrar o algoritmo", badge:"optional",
+        checks:["Escalar só campanhas com CPA abaixo da meta","Aumentar no máximo 20-30% a cada 3-4 dias","Acima de 50% reinicia fase de aprendizado","Duplicar conjunto vencedor (escalada horizontal)","Testar novos públicos similares","Manter campanha original intacta ao escalar"],
+        tip:{type:"success",label:"Técnica",text:"Para escalar agressivo: duplique o conjunto vencedor com orçamento maior e deixe os dois rodar. A campanha original mantém dados históricos."} },
+    ]},
+  { id:"relatorio", label:"Relatório", eyebrow:"Fase 08", title:"Relatório & Comunicação",
+    desc:"O relatório é onde você demonstra o valor do seu trabalho e solidifica o relacionamento com o cliente.",
+    steps:[
+      { name:"Relatório Semanal/Quinzenal", subtitle:"Comunicar resultados com clareza", badge:"required",
+        checks:["Valor investido no período","Número de conversões (leads, vendas, contatos)","CPA e evolução vs semana anterior","ROAS do período","Alcance, impressões e frequência","Top 3 criativos por performance","O que foi testado e otimizado","Próximos passos planejados"],
+        tip:{type:"info",label:"Formato",text:"Use gráficos simples, evite jargão técnico. O cliente quer saber: 'quanto gastei, o que gerou e valeu a pena?'"} },
+      { name:"Comunicação Proativa", subtitle:"Informar sem esperar perguntas", badge:"key",
+        checks:["Comunicar imediatamente: conta suspensa, criativo reprovado","Sinalizar quando orçamento está próximo do fim","Sugerir novos criativos baseados em dados","Celebrar resultados: 'Batemos o menor CPA!'","Apresentar oportunidades: novo formato, novo público","Documentar decisões e justificativas"],
+        tip:{type:"success",label:"Retenção",text:"Clientes que se sentem informados renovam o contrato. Seja o gestor que explica o que faz e por quê — não só quem manda print de resultado bom."} },
+    ]},
+];
+
+const INFO_TABS = [
+  {id:"bm",label:"Business Manager"},{id:"pixel2",label:"Pixel & Eventos"},
+  {id:"objetivos",label:"Objetivos"},{id:"prospeccao",label:"Prospecção"},
+  {id:"remarketing",label:"Remarketing"},{id:"lookalike",label:"Lookalike"},
+  {id:"criativos2",label:"Criativos"},{id:"orcamento",label:"Orçamento"},
+  {id:"otimizacao2",label:"Otimização"},{id:"metricas2",label:"Métricas"},
+];
+
+const INFO_CONTENT = {
+  bm:`<div class="info-block"><div class="info-block-title">🏢 Configurar Business Manager <span class="tag" style="background:rgba(46,123,255,0.15);color:#93bbff">Fundação</span></div><div class="info-block-desc">O BM é o centro de controle de todos os ativos. Sem ele correto, você não trabalha de forma profissional.</div><ol class="info-step-list"><li><span>Acesse <strong>business.facebook.com</strong> e crie a conta com e-mail do cliente (ou seu, se criar para ele).</span></li><li><span>Em <strong>Configurações → Páginas</strong>, adicione ou crie a Página do Facebook.</span></li><li><span>Em <strong>Contas de Anúncios</strong>, adicione existente ou crie nova. Cada cliente deve ter a própria conta.</span></li><li><span>Em <strong>Fontes de Dados → Pixels</strong>, crie novo ou adicione existente. Associe à conta de anúncios.</span></li><li><span>Em <strong>Usuários → Pessoas</strong>, adicione você como Administrador ou Anunciante.</span></li><li><span>Verifique o domínio em <strong>Configurações → Segurança da Marca → Domínios</strong>.</span></li><li><span>Confirme método de pagamento ativo na conta de anúncios antes de criar campanhas.</span></li></ol><div class="info-callout warn">⚠️ Nunca anuncie pela conta pessoal do cliente. Se for suspensa, todos os anúncios caem junto.</div></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🔑 Hierarquia de permissões</div><table class="info-table"><tr><th>Nível</th><th>Permissão</th><th>Quando usar</th></tr><tr><td>Administrador</td><td>Acesso total, pode excluir ativos</td><td>Somente o cliente</td></tr><tr><td>Anunciante</td><td>Cria e gerencia campanhas</td><td>Você como gestor</td></tr><tr><td>Analista</td><td>Só visualização</td><td>Relatórios para terceiros</td></tr></table><div class="info-callout ok">✅ Peça sempre Anunciante — não Administrador. Protege o cliente e você.</div></div>`,
+  pixel2:`<div class="info-block"><div class="info-block-title">📡 Instalar o Pixel <span class="tag" style="background:rgba(239,68,68,0.15);color:#f87171">Essencial</span></div><div class="info-block-desc">O Pixel é um código JS que rastreia ações no site. É a espinha dorsal de qualquer estratégia de tráfego pago.</div><ol class="info-step-list"><li><span>No BM: <strong>Gerenciador de Eventos → Conectar Fontes de Dados → Web → Pixel</strong>.</span></li><li><span>Cole o código entre <strong>&lt;head&gt;&lt;/head&gt;</strong> de todas as páginas.</span></li><li><span>Alternativa: instale via <strong>Google Tag Manager (GTM)</strong> — mais fácil de manter.</span></li><li><span>WordPress: plugin <strong>"Meta Pixel for WordPress"</strong> (oficial), cole só o ID.</span></li><li><span>Instale <strong>"Meta Pixel Helper"</strong> no Chrome e confirme o disparo.</span></li><li><span>No Gerenciador de Eventos, confirme o evento <strong>PageView</strong> aparecendo.</span></li></ol></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🎯 Eventos de Conversão</div><table class="info-table"><tr><th>Evento</th><th>Quando dispara</th><th>Obrigatório</th></tr><tr><td>PageView</td><td>Qualquer página</td><td>Sim (automático)</td></tr><tr><td>ViewContent</td><td>Página de produto/vendas</td><td>Sim</td></tr><tr><td>Lead</td><td>Formulário enviado</td><td>Sim (lead gen)</td></tr><tr><td>AddToCart</td><td>Adição ao carrinho</td><td>Sim (e-com)</td></tr><tr><td>Purchase</td><td>Compra finalizada</td><td>Sim (e-com)</td></tr><tr><td>Contact</td><td>Clique WhatsApp/tel</td><td>Recomendado</td></tr></table><div class="info-callout">💡 Para Purchase: sempre envie <strong>value</strong> e <strong>currency: "BRL"</strong> para otimizar por ROAS real.</div></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🔗 API de Conversões (CAPI)</div><ol class="info-step-list"><li><span>No Gerenciador de Eventos: <strong>Configurações → API de Conversões</strong>.</span></li><li><span>Integração com parceiros: Shopify, WooCommerce, Hotmart — geralmente 1 clique.</span></li><li><span>Sites customizados: API do Meta com <strong>eventID único</strong> para deduplicar.</span></li><li><span>Verifique <strong>Pontuação de Qualidade do Evento</strong> — meta: acima de 7.0.</span></li></ol><div class="info-callout ok">✅ Pixel + CAPI juntos reduz CPA e melhora otimização automática significativamente.</div></div>`,
+  objetivos:`<div class="info-block"><div class="info-block-title">🎯 Escolhendo o Objetivo <span class="tag" style="background:rgba(239,68,68,0.15);color:#f87171">Crítico</span></div><div class="info-block-desc">O objetivo determina para quem o algoritmo mostra seus anúncios. Escolher errado = pagar caro por resultados irrelevantes.</div><table class="info-table"><tr><th>Objetivo</th><th>Otimiza para</th><th>Quando usar</th></tr><tr><td>Reconhecimento</td><td>Alcance e CPM baixo</td><td>Awareness, lançamentos</td></tr><tr><td>Tráfego</td><td>Cliques no link</td><td>Site, blog, bio</td></tr><tr><td>Engajamento</td><td>Curtidas, mensagens</td><td>Crescer página</td></tr><tr><td>Leads</td><td>Formulários</td><td>Captação de contatos</td></tr><tr><td>Vendas</td><td>Conversões no site</td><td>E-com, infoprodutos</td></tr></table><div class="info-callout warn">⚠️ Erro clássico: usar Tráfego para vender. O algoritmo busca quem clica, não quem compra. Use Vendas + evento correto.</div></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">📐 Estrutura de Campanha</div><ol class="info-step-list"><li><span><strong>Campanha:</strong> 1 objetivo. Prospecção e Remarketing sempre separados.</span></li><li><span><strong>Conjunto:</strong> 1 segmentação. Nunca misture públicos diferentes no mesmo conjunto.</span></li><li><span><strong>Anúncio:</strong> mínimo 3 criativos por conjunto.</span></li><li><span><strong>CBO:</strong> Meta distribui o orçamento automaticamente entre conjuntos.</span></li><li><span><strong>ABO:</strong> você controla o gasto de cada conjunto manualmente.</span></li></ol><div class="info-callout">💡 Nomenclatura: <strong>[CLIENTE] | [OBJ] | [PÚBLICO] | [DATA]</strong></div></div>`,
+  prospeccao:`<div class="info-block"><div class="info-block-title">🚀 Campanhas de Prospecção <span class="tag" style="background:rgba(46,123,255,0.15);color:#93bbff">Topo de Funil</span></div><div class="info-block-desc">Prospecção é mostrar anúncios para quem ainda não conhece o produto. É onde a maioria do orçamento vai.</div></div><div class="info-block"><div class="info-block-title">🧩 Tipos de público</div><ol class="info-step-list"><li><span><strong>Interesses:</strong> 5-7 interesses específicos do nicho. Evite genéricos.</span></li><li><span><strong>Lookalike 1%:</strong> baseado em compradores ou leads. Muito eficiente com fonte de qualidade.</span></li><li><span><strong>Advantage+ Audience:</strong> Meta escolhe quem ver com base nos dados do pixel. Para contas com histórico.</span></li><li><span><strong>Público Amplo:</strong> só demográficos básicos. Funciona bem em e-commerces com volume grande.</span></li></ol></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">⚙️ Montar conjunto de prospecção</div><ol class="info-step-list"><li><span>Crie novo Conjunto na campanha de Vendas ou Leads.</span></li><li><span>Em <strong>Público</strong>, adicione interesses OU lookalike. Nunca os dois juntos.</span></li><li><span>Configure <strong>Localização</strong> do cliente.</span></li><li><span>Defina <strong>Idade e Gênero</strong> — cuidado para não restringir demais.</span></li><li><span>Use <strong>Advantage+ Placements</strong> para começar. Restrinja após ter dados.</span></li><li><span>Configure o <strong>evento de otimização</strong>: Purchase ou Lead.</span></li><li><span><strong>Exclua</strong> clientes e visitantes recentes (30 dias).</span></li></ol><div class="info-callout warn">⚠️ Público mínimo recomendado: 500 mil pessoas. Menores encarecem o CPM.</div></div>`,
+  remarketing:`<div class="info-block"><div class="info-block-title">🔁 Campanhas de Remarketing <span class="tag" style="background:rgba(16,185,129,0.15);color:#6ee7b7">Fundo de Funil</span></div><div class="info-block-desc">Remarketing impacta quem já demonstrou interesse. Convertem mais barato — é onde você recupera vendas perdidas.</div></div><div class="info-block"><div class="info-block-title">🎯 Públicos por temperatura</div><table class="info-table"><tr><th>Público</th><th>Temp.</th><th>Mensagem ideal</th></tr><tr><td>Abandonou carrinho (0-7d)</td><td>🔥🔥🔥</td><td>Urgência, desconto, garantia</td></tr><tr><td>Visitou página de vendas (0-14d)</td><td>🔥🔥</td><td>Prova social, objeções</td></tr><tr><td>Visualizou produto (0-30d)</td><td>🔥</td><td>Benefícios, comparação</td></tr><tr><td>Engajou Instagram (0-30d)</td><td>🌡️</td><td>Apresentação da oferta</td></tr><tr><td>Visitou o site (31-180d)</td><td>❄️</td><td>Reapresentação da marca</td></tr></table></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">⚙️ Montar campanha de remarketing</div><ol class="info-step-list"><li><span>Crie <strong>campanha separada</strong> — nunca misture prospecção e remarketing.</span></li><li><span>Conjuntos segmentados por temperatura: carrinho, página de vendas, etc.</span></li><li><span>Use <strong>Públicos Personalizados</strong> (criados pelo pixel) em cada conjunto.</span></li><li><span><strong>Exclua compradores</strong> de todos os conjuntos.</span></li><li><span>Adapte a <strong>mensagem</strong> à temperatura do público.</span></li><li><span>Monitore a <strong>frequência</strong> — acima de 5 está saturando.</span></li></ol><div class="info-callout">💡 Budget sugerido: 20-30% do total. Público menor, mas converte muito mais barato.</div></div>`,
+  lookalike:`<div class="info-block"><div class="info-block-title">👥 Públicos Lookalike <span class="tag" style="background:rgba(245,158,11,0.15);color:#fbbf24">Semelhantes</span></div><div class="info-block-desc">O Meta encontra pessoas parecidas com seus melhores clientes. Uma das segmentações mais poderosas quando a fonte é qualificada.</div></div><div class="info-block"><div class="info-block-title">📌 Criar Lookalike</div><ol class="info-step-list"><li><span>Acesse <strong>Públicos → Criar Público → Público Semelhante</strong>.</span></li><li><span>Escolha a <strong>Fonte</strong>: público de compradores, lista de clientes ou evento Purchase/Lead.</span></li><li><span>Selecione o <strong>País/Região</strong> de destino.</span></li><li><span>Escolha o <strong>Tamanho</strong>: 1% (mais preciso, menor) até 10% (amplo, menos preciso).</span></li><li><span>Aguarde processamento e verifique o tamanho estimado.</span></li><li><span>Use como segmentação de prospecção — <strong>exclua clientes existentes</strong>.</span></li></ol></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🏆 Qualidade da Fonte</div><table class="info-table"><tr><th>Fonte</th><th>Qualidade</th><th>Mínimo</th></tr><tr><td>Compradores (CRM)</td><td>⭐⭐⭐⭐⭐</td><td>100 registros</td></tr><tr><td>Evento Purchase (pixel)</td><td>⭐⭐⭐⭐⭐</td><td>100 conversões</td></tr><tr><td>Lead qualificado</td><td>⭐⭐⭐⭐</td><td>200 leads</td></tr><tr><td>Visitantes página vendas</td><td>⭐⭐⭐</td><td>500 visitas</td></tr><tr><td>Engajamento Instagram</td><td>⭐⭐</td><td>1.000 interações</td></tr></table><div class="info-callout warn">⚠️ Conta nova sem dados? Comece com interesses enquanto acumula histórico para LLAs de qualidade.</div></div>`,
+  criativos2:`<div class="info-block"><div class="info-block-title">🎨 Criativos que Convertem <span class="tag" style="background:rgba(239,68,68,0.15);color:#f87171">Alta Prioridade</span></div><div class="info-block-desc">O criativo é a variável de maior impacto. O mesmo produto com criativos diferentes pode ter CPA 5x menor.</div></div><div class="info-block"><div class="info-block-title">🧪 Estrutura de teste</div><ol class="info-step-list"><li><span><strong>Fase 1 — Hook:</strong> 4-5 variações dos primeiros 3 segundos. Mude só o início.</span></li><li><span><strong>Fase 2 — Corpo:</strong> com hook vencedor, teste 3 variações de argumentação.</span></li><li><span><strong>Fase 3 — CTA:</strong> "Compre agora" vs "Garanta o seu" vs "Quero saber mais".</span></li><li><span>Aguarde <strong>50-100 cliques por criativo</strong> antes de declarar vencedor.</span></li><li><span>Pause os perdedores, escale o vencedor e crie variações baseadas nele.</span></li></ol></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">📐 Formatos e Dimensões</div><table class="info-table"><tr><th>Formato</th><th>Proporção</th><th>Melhor para</th></tr><tr><td>Feed Inst./FB</td><td>1:1 ou 4:5</td><td>Estáticos, carrosséis</td></tr><tr><td>Stories e Reels</td><td>9:16</td><td>Vídeos nativos</td></tr><tr><td>Feed desktop FB</td><td>1.91:1</td><td>Campanhas de tráfego</td></tr></table></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">✍️ Copy — Estrutura AIDA</div><ol class="info-step-list"><li><span><strong>A — Atenção:</strong> quebra o scroll. Pergunta, dado surpreendente ou afirmação forte.</span></li><li><span><strong>I — Interesse:</strong> apresenta o problema que o público reconhece.</span></li><li><span><strong>D — Desejo:</strong> mostra a transformação. Prova social aqui.</span></li><li><span><strong>A — Ação:</strong> CTA único e direto. Uma instrução só.</span></li></ol><div class="info-callout">💡 Vídeos: os primeiros 3 segundos decidem tudo. Comece com movimento, rosto ou frase de impacto — nunca com logo.</div></div>`,
+  orcamento:`<div class="info-block"><div class="info-block-title">💰 Definir e Gerir Orçamento <span class="tag" style="background:rgba(245,158,11,0.15);color:#fbbf24">Budget</span></div><div class="info-block-desc">Orçamento errado é a causa número 1 de campanhas travadas. Entender como calcular e alocar é essencial para resultados.</div></div><div class="info-block"><div class="info-block-title">🧮 Calcular orçamento mínimo</div><ol class="info-step-list"><li><span>Defina o <strong>CPA meta</strong>. Ex: lead a R$30, venda a R$150.</span></li><li><span>Multiplique por 10: orçamento <strong>mínimo mensal</strong>. Ex: R$30 × 10 = R$300/mês.</span></li><li><span>Divida por 30: <strong>diário</strong>. Ex: R$300 ÷ 30 = R$10/dia.</span></li><li><span>Abaixo disso, o conjunto raramente sai da fase de aprendizado.</span></li></ol><div class="info-callout warn">⚠️ O Meta precisa de 50 conversões em 7 dias por conjunto para sair do aprendizado.</div></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">📊 CBO vs ABO</div><table class="info-table"><tr><th>Tipo</th><th>Como funciona</th><th>Quando usar</th></tr><tr><td>CBO</td><td>Budget na campanha, Meta distribui</td><td>Quando quer que o algoritmo decida</td></tr><tr><td>ABO</td><td>Budget em cada conjunto</td><td>Quando quer controle manual</td></tr></table><div class="info-callout ok">✅ Para começar: CBO com 2-3 conjuntos e 3 anúncios cada.</div></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">📈 Escalar sem quebrar</div><ol class="info-step-list"><li><span>Aumente no <strong>máximo 20-30%</strong> a cada 3-4 dias.</span></li><li><span><strong>Horizontal:</strong> duplique o conjunto vencedor com orçamento maior.</span></li><li><span><strong>Vertical:</strong> aumente gradualmente o conjunto original.</span></li><li><span>Se CPA ultrapassar a meta em 2-3 dias após aumento, freie.</span></li></ol></div>`,
+  otimizacao2:`<div class="info-block"><div class="info-block-title">⚡ Rotina de Otimização <span class="tag" style="background:rgba(46,123,255,0.15);color:#93bbff">Processo</span></div><div class="info-block-desc">Otimização não é mexer em tudo toda hora. É uma rotina sistemática de análise e intervenções cirúrgicas baseadas em dados.</div></div><div class="info-block"><div class="info-block-title">📅 Frequência de análise</div><table class="info-table"><tr><th>Frequência</th><th>O que verificar</th></tr><tr><td>Diária (5 min)</td><td>Gasto, CPA do dia, anúncios reprovados</td></tr><tr><td>2×/semana</td><td>CTR, CPC, frequência, comparativo de criativos</td></tr><tr><td>Semanal</td><td>ROAS, volume de conversões, placement</td></tr><tr><td>Quinzenal</td><td>Decisões de escalar, pausar, novos criativos</td></tr></table></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🔧 Diagnóstico rápido</div><ol class="info-step-list"><li><span><strong>CPM alto + CTR baixo:</strong> criativo não chama atenção. Novo hook, novo formato.</span></li><li><span><strong>CTR alto + conversão baixa:</strong> LP não entrega o que o anúncio promete.</span></li><li><span><strong>CPA subindo sem volume:</strong> público esgotado. Expanda segmentação.</span></li><li><span><strong>Frequência acima de 4:</strong> renove criativos ou expanda público.</span></li><li><span><strong>Sem entrega:</strong> budget baixo, público pequeno ou sobreposição.</span></li><li><span><strong>Aprendizado permanente:</strong> aumente budget ou use evento mais alto no funil.</span></li></ol><div class="info-callout warn">⚠️ Nunca pause com menos de 50 cliques. Dados insuficientes geram conclusões erradas.</div></div>`,
+  metricas2:`<div class="info-block"><div class="info-block-title">📊 Métricas Essenciais <span class="tag" style="background:rgba(245,158,11,0.15);color:#fbbf24">Referência</span></div><div class="info-block-desc">Saber o que cada número significa e como interpretar em conjunto é o que transforma dados em decisões inteligentes.</div></div><div class="info-block"><div class="info-block-title">📐 Glossário</div><table class="info-table"><tr><th>Métrica</th><th>O que é</th><th>Benchmark BR</th></tr><tr><td>CPM</td><td>Custo por 1.000 impressões</td><td>R$15 – R$40</td></tr><tr><td>CTR</td><td>% que clicou no anúncio</td><td>1% – 3%</td></tr><tr><td>CPC</td><td>Custo por clique no link</td><td>R$0,50 – R$3</td></tr><tr><td>CPA</td><td>Custo por ação (lead, venda)</td><td>Varia por nicho</td></tr><tr><td>ROAS</td><td>Receita ÷ gasto em anúncios</td><td>Mín. 3x</td></tr><tr><td>Frequência</td><td>Média de vezes que viram</td><td>&lt;3,5 prosp. &lt;5 remarket.</td></tr><tr><td>Hook Rate</td><td>% assistiu 3s do vídeo</td><td>&gt;30% é bom</td></tr><tr><td>Hold Rate</td><td>% assistiu 25%+ do vídeo</td><td>&gt;40% é bom</td></tr></table></div><div class="info-divider"></div><div class="info-block"><div class="info-block-title">🔗 Ler métricas em conjunto</div><ol class="info-step-list"><li><span><strong>ROAS =</strong> receita total ÷ gasto total. Ex: gastou R$500, gerou R$2.000 → ROAS = 4x.</span></li><li><span><strong>CPA ideal =</strong> ticket × margem. Ex: produto R$200, margem 40% → CPA máx. = R$80.</span></li><li><span>CPM alto + CTR normal = CPC alto → público caro, teste público mais amplo.</span></li><li><span>CPM baixo + CTR alto = CPC baixo → condição ideal para escalar.</span></li><li><span>Hook Rate &lt;20%: primeiros 3 segundos não param o scroll.</span></li></ol><div class="info-callout ok">✅ Crie colunas personalizadas: CPM, CTR, CPC, CPA, ROAS, Frequência. Salve como "Visão Gestão".</div></div>`,
+};
+
+// ═══════════ STATE ═══════════
+let completedPhases = JSON.parse(localStorage.getItem('ma_phases') || '[]');
+let checkedItems    = JSON.parse(localStorage.getItem('ma_checks') || '{}');
+let expandedCards   = {};
+let currentPhase    = parseInt(localStorage.getItem('ma_phase') || '0');
+let currentInfoTab  = 'bm';
+let deferredPrompt  = null;
+
+// ═══════════ PWA ═══════════
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem('ma_install_dismissed')) {
+    setTimeout(() => { document.getElementById('installBanner').style.display = 'flex'; }, 3000);
+  }
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').style.display = 'none';
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('installBanner').style.display = 'none';
+  });
+}
+function dismissInstall() {
+  localStorage.setItem('ma_install_dismissed', '1');
+  document.getElementById('installBanner').style.display = 'none';
+}
+
+// ═══════════ SAVE ═══════════
+function saveState() {
+  localStorage.setItem('ma_phases', JSON.stringify(completedPhases));
+  localStorage.setItem('ma_checks', JSON.stringify(checkedItems));
+  localStorage.setItem('ma_phase', String(currentPhase));
+}
+
+function resetAll() {
+  if (!confirm('Reiniciar todo o progresso?')) return;
+  completedPhases = []; checkedItems = {}; expandedCards = {};
+  currentPhase = 0; saveState(); render();
+}
+
+// ═══════════ DRAWERS ═══════════
+function showPhasesDrawer() {
+  renderDrawer();
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('phaseDrawer').classList.add('open');
+}
+function closePhasesDrawer() {
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('phaseDrawer').classList.remove('open');
+}
+function openInfo() {
+  document.getElementById('infoOverlay').classList.add('open');
+  document.getElementById('infoPanel').classList.add('open');
+  renderInfoPanel();
+}
+function closeInfo() {
+  document.getElementById('infoOverlay').classList.remove('open');
+  document.getElementById('infoPanel').classList.remove('open');
+}
+function switchInfoTab(id) {
+  currentInfoTab = id;
+  document.querySelectorAll('.info-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  document.querySelectorAll('.info-section').forEach(s => s.classList.toggle('active', s.dataset.sec === id));
+}
+function renderInfoPanel() {
+  document.getElementById('infoTabs').innerHTML = INFO_TABS.map(t =>
+    `<button class="info-tab${t.id===currentInfoTab?' active':''}" data-tab="${t.id}" onclick="switchInfoTab('${t.id}')">${t.label}</button>`
+  ).join('');
+  document.getElementById('infoContent').innerHTML = INFO_TABS.map(t =>
+    `<div class="info-section${t.id===currentInfoTab?' active':''}" data-sec="${t.id}">${INFO_CONTENT[t.id]||''}</div>`
+  ).join('');
+}
+
+// ═══════════ NAVIGATION ═══════════
+function goToPhase(idx) {
+  closePhasesDrawer();
+  expandedCards = {};
+  currentPhase = idx;
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleStep(phaseIdx, stepIdx) {
+  const key = `${phaseIdx}-${stepIdx}`;
+  expandedCards[key] = !expandedCards[key];
+  const card = document.querySelector(`[data-step="${key}"]`);
+  if (card) card.classList.toggle('expanded', !!expandedCards[key]);
+}
+
+function toggleCheck(event, phaseIdx, stepIdx, checkIdx) {
+  event.stopPropagation();
+  const key = `${phaseIdx}-${stepIdx}-${checkIdx}`;
+  checkedItems[key] = !checkedItems[key];
+  saveState();
+  const item = document.querySelector(`[data-check="${key}"]`);
+  if (item) item.classList.toggle('checked', !!checkedItems[key]);
+  const step = PHASES[phaseIdx].steps[stepIdx];
+  const total = step.checks.length;
+  const done = step.checks.filter((_, ci) => checkedItems[`${phaseIdx}-${stepIdx}-${ci}`]).length;
+  const subtitleEl = document.querySelector(`[data-step="${phaseIdx}-${stepIdx}"] .step-subtitle`);
+  if (subtitleEl) subtitleEl.textContent = `${step.subtitle} — ${done}/${total}`;
+  const card = document.querySelector(`[data-step="${phaseIdx}-${stepIdx}"]`);
+  const numEl = document.querySelector(`[data-step="${phaseIdx}-${stepIdx}"] .step-num`);
+  if (done === total && total > 0) {
+    card && card.classList.add('completed');
+    numEl && (numEl.textContent = '✓');
+  } else {
+    card && card.classList.remove('completed');
+    numEl && (numEl.textContent = String(stepIdx + 1));
+  }
+  updateProgress();
+}
+
+function markPhaseDone() {
+  if (!completedPhases.includes(currentPhase)) completedPhases.push(currentPhase);
+  if (currentPhase < PHASES.length - 1) currentPhase++;
+  expandedCards = {};
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function countChecks(pi) {
+  let total=0, done=0;
+  PHASES[pi].steps.forEach((s,si) => (s.checks||[]).forEach((_,ci) => { total++; if(checkedItems[`${pi}-${si}-${ci}`]) done++; }));
+  return {total, done};
+}
+
+// ═══════════ RENDER ═══════════
+function render() { renderDesktopSidebar(); renderMain(); updateProgress(); }
+
+function updateProgress() {
+  let total=0, done=0;
+  PHASES.forEach((_,pi) => { const c=countChecks(pi); total+=c.total; done+=c.done; });
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = pct+'%';
+}
+
+function renderDesktopSidebar() {
+  const groups = [{label:"Pré-campanha",range:[0,2]},{label:"Construção",range:[3,5]},{label:"Execução",range:[6,7]}];
+  document.getElementById('desktopSidebar').innerHTML = groups.map(g => {
+    let h = `<div class="sidebar-group-label">${g.label}</div>`;
+    for (let i=g.range[0]; i<=g.range[1]; i++) {
+      const p=PHASES[i], active=i===currentPhase, done=completedPhases.includes(i);
+      h += `<button class="phase-btn-d${active?' active':''}${done?' done':''}" onclick="goToPhase(${i})">
+        <div class="phase-dot-d">${done?'✓':i+1}</div>
+        <span class="phase-lbl-d">${p.label}</span>
+      </button>`;
+    }
+    return h;
+  }).join('');
+}
+
+function renderDrawer() {
+  const groups = [{label:"Pré-campanha",range:[0,2]},{label:"Construção",range:[3,5]},{label:"Execução",range:[6,7]}];
+  document.getElementById('drawerContent').innerHTML = groups.map(g => {
+    let h = `<div class="drawer-section-label">${g.label}</div>`;
+    for (let i=g.range[0]; i<=g.range[1]; i++) {
+      const p=PHASES[i], active=i===currentPhase, done=completedPhases.includes(i);
+      const {total,done:d} = countChecks(i);
+      h += `<button class="phase-btn-m${active?' active':''}${done?' done':''}" onclick="goToPhase(${i})">
+        <div class="phase-dot-m">${done?'✓':i+1}</div>
+        <span class="phase-lbl-m">${p.label} <span style="font-size:11px;color:var(--text-dim)">${d}/${total}</span></span>
+      </button>`;
+    }
+    return h;
+  }).join('');
+}
+
+function renderMain() {
+  const p = PHASES[currentPhase];
+  let html = `<div class="phase-anim">
+    <div class="phase-eyebrow">${p.eyebrow}</div>
+    <h1 class="phase-title">${p.title}</h1>
+    <p class="phase-desc">${p.desc}</p>
+  </div><div class="steps-list">`;
+
+  p.steps.forEach((step, si) => {
+    const allChecks = step.checks||[];
+    const checked = allChecks.filter((_,ci) => checkedItems[`${currentPhase}-${si}-${ci}`]).length;
+    const isComplete = allChecks.length>0 && checked===allChecks.length;
+    const isExpanded = !!expandedCards[`${currentPhase}-${si}`];
+    const badgeCls = step.badge==='required'?'badge-required':step.badge==='key'?'badge-key':'badge-optional';
+    const badgeLbl = step.badge==='required'?'Essencial':step.badge==='key'?'Importante':'Opcional';
+
+    html += `<div class="step-card${isComplete?' completed':''}${isExpanded?' expanded':''}" data-step="${currentPhase}-${si}">
+      <div class="step-header" onclick="toggleStep(${currentPhase},${si})">
+        <div class="step-num">${isComplete?'✓':si+1}</div>
+        <div class="step-meta">
+          <div class="step-name">${step.name}</div>
+          <div class="step-subtitle">${step.subtitle}${allChecks.length?` — ${checked}/${allChecks.length}`:''}</div>
+        </div>
+        <span class="step-badge ${badgeCls}">${badgeLbl}</span>
+        <span class="step-chevron">▾</span>
+      </div>
+      <div class="step-body"><div class="step-body-inner">`;
+
+    if (allChecks.length) {
+      html += `<ul class="checklist">`;
+      allChecks.forEach((c,ci) => {
+        const key=`${currentPhase}-${si}-${ci}`;
+        html += `<li class="checklist-item${checkedItems[key]?' checked':''}" data-check="${key}">
+          <div class="check-box" onclick="toggleCheck(event,${currentPhase},${si},${ci})"></div>
+          <span class="check-text">${c}</span>
+        </li>`;
+      });
+      html += `</ul>`;
+    }
+    if (step.metrics) {
+      html += `<div class="metric-grid">`;
+      step.metrics.forEach(m => html += `<div class="metric-card"><div class="metric-name">${m.name}</div><div class="metric-val">${m.val}</div><div class="metric-note">${m.note}</div></div>`);
+      html += `</div>`;
+    }
+    if (step.tip) html += `<div class="tip-box ${step.tip.type}"><div class="tip-label">${step.tip.label}</div>${step.tip.text}</div>`;
+
+    html += `</div></div></div>`;
+  });
+
+  html += `</div>`;
+  const isDone = completedPhases.includes(currentPhase);
+  html += `<div class="phase-nav">
+    <button class="btn-nav" onclick="goToPhase(${currentPhase-1})" ${currentPhase===0?'disabled':''}>← Anterior</button>`;
+  if (!isDone && currentPhase < PHASES.length-1) {
+    html += `<button class="phase-complete-btn" onclick="markPhaseDone()">✓ Concluir e Avançar</button>`;
+  } else if (currentPhase===PHASES.length-1 && !isDone) {
+    html += `<button class="phase-complete-btn" onclick="markPhaseDone()">✓ Finalizar Guia</button>`;
+  } else {
+    html += `<span style="font-size:13px;color:var(--green);font-weight:600">✓ Fase concluída</span>`;
+  }
+  html += `<button class="btn-nav primary" onclick="goToPhase(${currentPhase+1})" ${currentPhase===PHASES.length-1?'disabled':''}>Próxima →</button></div>`;
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+// ═══════════ INIT ═══════════
+render();
+
+// Register inline service worker for offline support
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'meta-ads-v1';
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match(e.request))));
+    });
+  `;
+  const blob = new Blob([sw], {type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+</script>
+</body>
+</html>
